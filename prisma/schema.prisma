@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String           @id // Clerk ID
+  name      String?
+  email     String           @unique
+  createdAt DateTime         @default(now())
+  projects  StartupProject[]
+}
+
+model StartupProject {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id])
+  startupName     String
+  ideaDescription String
+  industry        String
+  targetAudience  String
+  createdAt       DateTime           @default(now())
+  reports         ValidationReport[]
+  pitches         InvestorPitch[]
+  landingPages    LandingPageCopy[]
+  mentorChats     MentorChat[]
+}
+
+model ValidationReport {
+  id                     String         @id @default(cuid())
+  projectId              String
+  project                StartupProject @relation(fields: [projectId], references: [id])
+  competitionAnalysis    String // JSON or long text
+  revenueModel           String
+  targetAudienceInsights String
+  marketRisk             String
+  similarStartups        String
+  goToMarketStrategy     String
+  aiScore                Int
+  createdAt              DateTime       @default(now())
+}
+
+model InvestorPitch {
+  id           String         @id @default(cuid())
+  projectId    String
+  project      StartupProject @relation(fields: [projectId], references: [id])
+  pitchContent String
+  createdAt    DateTime       @default(now())
+}
+
+model LandingPageCopy {
+  id           String         @id @default(cuid())
+  projectId    String
+  project      StartupProject @relation(fields: [projectId], references: [id])
+  heroSection  String
+  features     String
+  CTA          String
+  testimonials String
+  faq          String
+  createdAt    DateTime       @default(now())
+}
+
+model MentorChat {
+  id        String         @id @default(cuid())
+  projectId String
+  project   StartupProject @relation(fields: [projectId], references: [id])
+  role      String // 'user' or 'assistant'
+  message   String
+  createdAt DateTime       @default(now())
+}
